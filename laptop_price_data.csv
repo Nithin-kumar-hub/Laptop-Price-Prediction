@@ -1,0 +1,36 @@
+brand,model_name,laptop_type,condition,ram_gb,storage_gb,price
+Dell,Inspiron 15,Student,Fair,4,128,16500
+Dell,Inspiron 15,Student,Good,8,256,24000
+Dell,Vostro 14,Business,Good,8,512,30500
+Dell,XPS 13,Ultrabook,Like New,16,512,45500
+Dell,G15,Gaming,New,16,1024,62000
+HP,Notebook 14,Student,Fair,4,128,16000
+HP,Pavilion 15,Student,Good,8,256,23500
+HP,ProBook 440,Business,Good,8,512,29800
+HP,Envy 13,Ultrabook,Like New,16,512,44800
+HP,Omen 16,Gaming,New,16,1024,61000
+Lenovo,IdeaPad 3,Student,Fair,4,128,17000
+Lenovo,IdeaPad Slim 3,Student,Good,8,256,25000
+Lenovo,ThinkBook 15,Business,Good,8,512,31800
+Lenovo,ThinkPad E14,Business,Like New,16,512,46500
+Lenovo,Legion 5,Gaming,New,16,1024,63500
+Asus,VivoBook 14,Student,Fair,4,128,17500
+Asus,VivoBook 15,Student,Good,8,256,25800
+Asus,ExpertBook,Business,Good,8,512,32800
+Asus,ZenBook 14,Ultrabook,Like New,16,512,47800
+Asus,ROG Strix G16,Gaming,New,16,1024,65500
+Acer,Aspire 3,Student,Fair,4,128,15000
+Acer,Aspire 5,Student,Good,8,256,22500
+Acer,Extensa 15,Business,Good,8,512,28500
+Acer,Swift 3,Ultrabook,Like New,16,512,43000
+Acer,Nitro 5,Gaming,New,16,1024,59000
+Apple,MacBook Air M1,Ultrabook,Good,8,256,52000
+Apple,MacBook Air M2,Ultrabook,Like New,8,512,70000
+Apple,MacBook Pro 14,Creator,Like New,16,512,96000
+Apple,MacBook Pro 14,Creator,New,16,1024,128000
+Apple,MacBook Pro 16,Creator,New,32,1024,168000
+MSI,Modern 14,Student,Good,8,512,42000
+MSI,Prestige 14,Creator,Like New,16,512,59000
+MSI,Katana 15,Gaming,Like New,16,1024,79000
+MSI,Stealth 16,Gaming,New,32,1024,112000
+MSI,Titan GT77,Gaming,New,32,2048,158000

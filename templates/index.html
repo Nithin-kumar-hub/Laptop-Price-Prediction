@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Laptop Price Predictor</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "Segoe UI", sans-serif;
+      background: #090912;
+      color: #e9eaf2;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      filter: saturate(1.1) brightness(0.55);
+    }
+
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(145deg, rgba(6, 8, 20, 0.82), rgba(9, 9, 18, 0.75)),
+        radial-gradient(circle at 15% 20%, rgba(124, 58, 237, 0.3), transparent 42%),
+        radial-gradient(circle at 80% 85%, rgba(34, 211, 238, 0.2), transparent 40%);
+    }
+
+    .card {
+      background: linear-gradient(145deg, rgba(21, 21, 38, 0.92), rgba(11, 11, 24, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 38px;
+      width: 100%;
+      max-width: 700px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+      position: relative;
+      z-index: 2;
+      animation: cardFadeIn 450ms ease;
+    }
+
+    @keyframes cardFadeIn {
+      from { transform: translateY(8px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+
+    .hero-text {
+      flex: 1;
+    }
+
+    .illustration {
+      width: 120px;
+      min-width: 120px;
+      height: 90px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(145deg, rgba(139, 92, 246, 0.16), rgba(34, 211, 238, 0.1));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .illustration svg {
+      width: 72px;
+      height: 72px;
+      opacity: 0.95;
+    }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #9ca3af;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      line-height: 1.2;
+      margin-bottom: 8px;
+      color: #f4f2ff;
+      font-weight: 700;
+    }
+
+    p.subtitle {
+      font-size: 0.95rem;
+      color: #b3b8cf;
+      margin-bottom: 12px;
+    }
+
+    .helper {
+      font-size: 0.8rem;
+      color: #8d95b8;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: #c5c9dc;
+      margin-bottom: 7px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    select {
+      width: 100%;
+      padding: 11px 13px;
+      background: rgba(12, 15, 28, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      color: #eef1ff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+
+    select:focus {
+      border-color: #9f86ff;
+      box-shadow: 0 0 0 4px rgba(159, 134, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.2s ease;
+      letter-spacing: 0.01em;
+    }
+
+    button:hover { filter: brightness(1.06); }
+    button:active { transform: translateY(1px); }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      filter: none;
+    }
+
+    .secondary-btn {
+      background: rgba(148, 163, 184, 0.18);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .result {
+      margin-top: 18px;
+      padding: 17px;
+      background: linear-gradient(145deg, rgba(14, 24, 38, 0.95), rgba(10, 16, 30, 0.9));
+      border: 1px solid rgba(79, 188, 255, 0.35);
+      border-radius: 12px;
+      text-align: left;
+      display: none;
+      animation: resultFadeIn 280ms ease;
+    }
+
+    @keyframes resultFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result .label {
+      font-size: 0.82rem;
+      color: #9db1cf;
+      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .result .price {
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: #82d2ff;
+      margin-bottom: 2px;
+    }
+
+    .result .range {
+      color: #a9bbd9;
+      font-size: 0.88rem;
+    }
+
+    .result .why {
+      margin-top: 10px;
+      color: #96a0b8;
+      font-size: 0.82rem;
+    }
+
+    .error {
+      color: #ffb4b4;
+      font-size: 0.84rem;
+      margin-top: 10px;
+      text-align: left;
+      display: none;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .recent {
+      margin-top: 14px;
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 12px;
+      padding: 12px;
+      display: none;
+    }
+
+    .recent h3 {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #c8d1ea;
+      margin-bottom: 8px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .recent ul {
+      list-style: none;
+      display: grid;
+      gap: 7px;
+    }
+
+    .recent li {
+      font-size: 0.82rem;
+      color: #aeb7d0;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .card {
+        padding: 24px;
+      }
+
+      .hero {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .illustration {
+        width: 100%;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .action-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <video class="bg-video" autoplay muted loop playsinline preload="auto">
+    <source src="{{ url_for('static', filename='bg.mp4') }}" type="video/mp4" />
+  </video>
+  <div class="bg-overlay"></div>
+  <div class="card">
+    <div class="hero">
+      <div class="hero-text">
+        <div class="eyebrow">AI Price Estimator</div>
+        <h1>Laptop Price Predictor</h1>
+        <p class="subtitle">Fill in the specs to get an estimated price.</p>
+        <p class="helper">Model options auto-update based on selected brand and laptop type.</p>
+      </div>
+      <div class="illustration" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="12" width="40" height="28" rx="4" stroke="#A78BFA" stroke-width="2.5"/>
+          <rect x="16" y="16" width="32" height="20" rx="2" fill="url(#screenGradient)"/>
+          <path d="M8 45H56L51 52H13L8 45Z" stroke="#67E8F9" stroke-width="2.5" fill="rgba(103,232,249,0.1)"/>
+          <circle cx="32" cy="26" r="4.5" stroke="#E9D5FF" stroke-width="2"/>
+          <path d="M32 21.5V30.5M27.5 26H36.5" stroke="#E9D5FF" stroke-width="1.8" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="screenGradient" x1="16" y1="16" x2="48" y2="36" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#312E81"/>
+              <stop offset="1" stop-color="#0E7490"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="brand">Brand</label>
+        <select id="brand">
+          <option value="" selected disabled>Select brand</option>
+          {% for brand in brands %}
+          <option value="{{ brand }}">{{ brand }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="laptop_type">Laptop Type</label>
+        <select id="laptop_type">
+          <option value="" selected disabled>Select laptop type</option>
+          {% for laptop_type in laptop_types %}
+          <option value="{{ laptop_type }}">{{ laptop_type }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="model_name">Model</label>
+        <select id="model_name"></select>
+      </div>
+
+      <div class="form-group">
+        <label for="ram">RAM (GB)</label>
+        <select id="ram">
+          <option value="" selected disabled>Select RAM</option>
+          {% for ram in ram_options %}
+          <option value="{{ ram }}">{{ ram }} GB</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="storage">Storage (GB)</label>
+        <select id="storage">
+          <option value="" selected disabled>Select storage</option>
+          {% for storage in storage_options %}
+          <option value="{{ storage }}">{{ storage }} GB</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="condition">Condition</label>
+        <select id="condition">
+          <option value="" selected disabled>Select condition</option>
+          {% for condition in conditions %}
+          <option value="{{ condition }}">{{ condition }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+    </div>
+
+    <div class="action-row">
+      <button id="predict-btn" onclick="predict()">Predict Price</button>
+      <button class="secondary-btn" type="button" onclick="resetForm()">Reset</button>
+    </div>
+
+    <div class="result" id="result">
+      <div class="label">Estimated Price</div>
+      <div class="price" id="price-value"></div>
+      <div class="range" id="price-range"></div>
+      <div class="why" id="why-text"></div>
+    </div>
+
+    <div class="error" id="error-msg">Something went wrong. Please try again.</div>
+    <div class="recent" id="recent-box">
+      <h3>Recent Predictions</h3>
+      <ul id="recent-list"></ul>
+    </div>
+  </div>
+
+  <script>
+    function formatINR(value) {
+      return '₹' + Number(value).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    }
+
+    function animatePrice(targetPrice) {
+      const priceEl = document.getElementById('price-value');
+      const duration = 700;
+      const start = performance.now();
+      function tick(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = targetPrice * eased;
+        priceEl.textContent = formatINR(current);
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function pushRecent(entry) {
+      const key = 'recentLaptopPredictions';
+      const existing = JSON.parse(localStorage.getItem(key) || '[]');
+      existing.unshift(entry);
+      const trimmed = existing.slice(0, 5);
+      localStorage.setItem(key, JSON.stringify(trimmed));
+      renderRecent();
+    }
+
+    function renderRecent() {
+      const key = 'recentLaptopPredictions';
+      const entries = JSON.parse(localStorage.getItem(key) || '[]');
+      const box = document.getElementById('recent-box');
+      const list = document.getElementById('recent-list');
+      list.innerHTML = '';
+      if (entries.length === 0) {
+        box.style.display = 'none';
+        return;
+      }
+      entries.forEach((item) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${item.brand} ${item.model_name} (${item.condition})</span><strong>${formatINR(item.price)}</strong>`;
+        list.appendChild(li);
+      });
+      box.style.display = 'block';
+    }
+
+    function resetForm() {
+      document.getElementById('brand').selectedIndex = 0;
+      document.getElementById('laptop_type').innerHTML = '<option value="" selected disabled>Select laptop type</option>';
+      document.getElementById('model_name').innerHTML = '<option value="" selected disabled>Select model</option>';
+      document.getElementById('ram').selectedIndex = 0;
+      document.getElementById('storage').selectedIndex = 0;
+      document.getElementById('condition').selectedIndex = 0;
+      document.getElementById('result').style.display = 'none';
+      document.getElementById('error-msg').style.display = 'none';
+      document.getElementById('predict-btn').disabled = true;
+    }
+
+    async function predict() {
+      const brand = document.getElementById('brand').value;
+      const modelName = document.getElementById('model_name').value;
+      const laptopType = document.getElementById('laptop_type').value;
+      const ram = document.getElementById('ram').value;
+      const storage = document.getElementById('storage').value;
+      const condition = document.getElementById('condition').value;
+
+      document.getElementById('result').style.display = 'none';
+      document.getElementById('error-msg').style.display = 'none';
+
+      if (!brand || !modelName || !laptopType || !ram || !storage || !condition) {
+        document.getElementById('error-msg').textContent = 'Please fill in all fields.';
+        document.getElementById('error-msg').style.display = 'block';
+        return;
+      }
+
+      try {
+        const res = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            brand,
+            model_name: modelName,
+            laptop_type: laptopType,
+            condition,
+            ram_gb: ram,
+            storage_gb: storage
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Prediction failed.');
+        }
+        const predicted = Number(data.price);
+        const lower = Math.max(0, predicted * 0.92);
+        const upper = predicted * 1.08;
+        animatePrice(predicted);
+        document.getElementById('price-range').textContent = `Expected range: ${formatINR(lower)} - ${formatINR(upper)}`;
+        document.getElementById('why-text').textContent = `Based on ${brand} ${modelName}, ${laptopType}, ${ram}GB RAM, ${storage}GB, and ${condition} condition.`;
+        document.getElementById('result').style.display = 'block';
+        pushRecent({
+          brand,
+          model_name: modelName,
+          condition,
+          price: predicted
+        });
+      } catch (e) {
+        document.getElementById('error-msg').textContent = e.message || 'Something went wrong. Please try again.';
+        document.getElementById('error-msg').style.display = 'block';
+      }
+    }
+
+    const brandToModels = {{ brand_to_models | tojson }};
+    const brandToTypes = {{ brand_to_types | tojson }};
+    const typeToModels = {{ type_to_models | tojson }};
+    const brandTypeToModels = {{ brand_type_to_models | tojson }};
+
+    function refreshLaptopTypes() {
+      const brand = document.getElementById('brand').value;
+      const laptopTypeSelect = document.getElementById('laptop_type');
+      const typeList = brandToTypes[brand] || [];
+      laptopTypeSelect.innerHTML = '<option value="" selected disabled>Select laptop type</option>';
+
+      typeList.forEach((type) => {
+        const option = document.createElement('option');
+        option.value = type;
+        option.textContent = type;
+        laptopTypeSelect.appendChild(option);
+      });
+    }
+
+    function refreshModels() {
+      const brand = document.getElementById('brand').value;
+      const laptopType = document.getElementById('laptop_type').value;
+      const modelSelect = document.getElementById('model_name');
+      const predictButton = document.getElementById('predict-btn');
+      const comboKey = `${brand}|${laptopType}`;
+      let modelList = brandTypeToModels[comboKey] || [];
+
+      if (modelList.length === 0) {
+        const byBrand = brandToModels[brand] || [];
+        const byType = typeToModels[laptopType] || [];
+        modelList = byBrand.filter((item) => byType.includes(item));
+      }
+      modelSelect.innerHTML = '<option value="" selected disabled>Select model</option>';
+
+      modelList.forEach((model) => {
+        const option = document.createElement('option');
+        option.value = model;
+        option.textContent = model;
+        modelSelect.appendChild(option);
+      });
+
+      if (modelList.length === 0 || !brand || !laptopType) {
+        predictButton.disabled = true;
+        if (brand && laptopType) {
+          document.getElementById('error-msg').textContent = 'No models available for this brand and laptop type.';
+          document.getElementById('error-msg').style.display = 'block';
+        }
+      } else {
+        predictButton.disabled = false;
+        document.getElementById('error-msg').style.display = 'none';
+      }
+    }
+
+    document.getElementById('brand').addEventListener('change', () => {
+      refreshLaptopTypes();
+      refreshModels();
+    });
+    document.getElementById('laptop_type').addEventListener('change', refreshModels);
+    document.getElementById('model_name').addEventListener('change', () => {
+      if (document.getElementById('model_name').value) {
+        document.getElementById('predict-btn').disabled = false;
+      }
+    });
+    renderRecent();
+    resetForm();
+  </script>
+</body>
+</html>
